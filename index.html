@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8eaed">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#202124">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="บันทึกนักเรียนมาสาย">
+    <title>บันทึกนักเรียนมาสาย - Google Chrome</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300acc1'%3E%3Cpath d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300acc1'/%3E%3Crect x='16' y='14' width='32' height='36' rx='4' fill='%23ffffff'/%3E%3Crect x='22' y='23' width='20' height='3.5' rx='1.5' fill='%2300838f'/%3E%3Crect x='22' y='30.5' width='20' height='3.5' rx='1.5' fill='%2300838f'/%3E%3Crect x='22' y='38' width='13' height='3.5' rx='1.5' fill='%2300838f'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Unified Google Typography & Design Tokens */
+        :root {
+            --font-google: 'Roboto', 'Noto Sans Thai', Arial, sans-serif;
+            --form-bg: #dff4f8;
+            --form-accent: #00acc1;
+            --form-btn: #00838f;
+            --form-btn-hover: #006978;
+            --progress-green: #2e7d32;
+            --progress-track: #c8e6c9;
+            --g-blue: #0b57d0;
+            --g-blue-hover: #0842a0;
+
+            /* Light Mode Chrome Palette */
+            --chrome-shell-bg: #e8eaed;
+            --chrome-tab-strip: #dfe3e8;
+            --chrome-active-tab: #ffffff;
+            --chrome-toolbar-bg: #ffffff;
+            --chrome-omnibox-bg: #f1f3f4;
+            --chrome-fg: #1f1f1f;
+            --chrome-muted: #5f6368;
+            --chrome-disabled: #bdc1c6;
+            --chrome-border: #dadce0;
+            --chrome-hover: rgba(31, 31, 31, 0.08);
+            --popover-bg: #ffffff;
+            --popover-border: #dadce0;
+            --popover-fg: #1f1f1f;
+            --help-btn-bg: #ffffff;
+            --help-btn-border: #dadce0;
+            --help-btn-fg: #5f6368;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --chrome-shell-bg: #202124;
+                --chrome-tab-strip: #202124;
+                --chrome-active-tab: #323336;
+                --chrome-toolbar-bg: #323336;
+                --chrome-omnibox-bg: #535458;
+                --chrome-fg: #e8eaed;
+                --chrome-muted: #9aa0a6;
+                --chrome-disabled: #5f6368;
+                --chrome-border: #3c4043;
+                --chrome-hover: rgba(232, 234, 237, 0.08);
+                --popover-bg: #292a2d;
+                --popover-border: #3c4043;
+                --popover-fg: #e8eaed;
+                --help-btn-bg: #2b2c2f;
+                --help-btn-border: #3c4043;
+                --help-btn-fg: #e8eaed;
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-google);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-google);
+            background-color: var(--chrome-shell-bg);
+            color: var(--chrome-fg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--form-bg);
+        }
+
+        /* --- Simulated Google Chrome Top Header (Collapses on Scroll Down, Expands on Scroll Up) --- */
+        .chrome-top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 600;
+            padding-top: env(safe-area-inset-top, 0px);
+            background-color: var(--chrome-toolbar-bg);
+            border-bottom: 1px solid var(--chrome-border);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+            user-select: none;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease,
+                        box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .chrome-top-header.collapsed {
+            transform: translateY(-100%);
+            opacity: 0;
+            box-shadow: none;
+            pointer-events: none;
+        }
+
+        /* Full-Screen Tab Strip */
+        .chrome-tab-strip {
+            display: flex;
+            align-items: flex-end;
+            height: 44px;
+            padding: 8px 12px 0 12px;
+            gap: 8px;
+            background-color: var(--chrome-tab-strip);
+        }
+
+        .chrome-active-tab {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background-color: var(--chrome-active-tab);
+            color: var(--chrome-fg);
+            height: 36px;
+            width: 248px;
+            max-width: calc(100vw - 88px);
+            border-radius: 14px 14px 0 0;
+            padding: 0 12px 0 14px;
+            font-size: 13.5px;
+            font-weight: 500;
+            font-family: var(--font-google);
+            box-shadow: none;
+        }
+
+        .chrome-active-tab::before,
+        .chrome-active-tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+        }
+
+        .chrome-active-tab::before {
+            left: -10px;
+            background: radial-gradient(circle at 0 0, transparent 10px, var(--chrome-active-tab) 10.5px);
+        }
+
+        .chrome-active-tab::after {
+            right: -10px;
+            background: radial-gradient(circle at 100% 0, transparent 10px, var(--chrome-active-tab) 10.5px);
+        }
+
+        .tab-favicon {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            flex-shrink: 0;
+            color: #6c5ce7;
+        }
+
+        .tab-favicon {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            flex-shrink: 0;
+            color: #6c63ff;
+        }
+
+        .tab-title {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--font-google);
+        }
+
+        .tab-close-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--chrome-muted);
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            cursor: pointer;
+            font-family: var(--font-google);
+        }
+
+        .tab-close-btn:hover {
+            background-color: var(--chrome-hover);
+            color: var(--chrome-fg);
+        }
+
+        .tab-plus-btn {
+            width: 30px;
+            height: 30px;
+            margin-left: 6px;
+            margin-bottom: 3px;
+            border-radius: 50%;
+            border: none;
+            background-color: #35363a;
+            color: var(--chrome-fg);
+            font-size: 20px;
+            font-weight: 300;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-google);
+        }
+
+        @media (prefers-color-scheme: light) {
+            .tab-plus-btn {
+                background-color: rgba(31, 31, 31, 0.08);
+            }
+        }
+
+        .tab-plus-btn:hover {
+            background-color: var(--chrome-hover);
+        }
+
+        /* Full-Screen Navigation & Omnibox Toolbar */
+        .chrome-toolbar {
+            display: flex;
+            align-items: center;
+            height: 48px;
+            padding: 0 12px;
+            gap: 6px;
+            background-color: var(--chrome-toolbar-bg);
+        }
+
+        /* Compact / Split-View Top Bar (Share Left | Centered Pill | More Right) */
+        .chrome-compact-top {
+            display: none;
+            align-items: center;
+            height: 52px;
+            padding: 0 8px;
+            gap: 8px;
+            background-color: var(--chrome-toolbar-bg);
+        }
+
+        .toolbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--chrome-fg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+            transition: background-color 0.15s ease;
+        }
+
+        .toolbar-icon-btn:hover {
+            background-color: var(--chrome-hover);
+        }
+
+        .toolbar-icon-btn.disabled {
+            color: var(--chrome-disabled);
+            cursor: default;
+        }
+
+        .toolbar-icon-btn.disabled:hover {
+            background: transparent;
+        }
+
+        .toolbar-icon-btn.spinning svg {
+            animation: spinReload 0.45s ease;
+        }
+
+        @keyframes spinReload {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .chrome-omnibox {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            background-color: var(--chrome-omnibox-bg);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px 0 12px;
+            gap: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .chrome-omnibox:hover {
+            border-color: var(--chrome-border);
+        }
+
+        .omnibox-left-spacer {
+            width: 24px;
+            flex-shrink: 0;
+        }
+
+        .omnibox-host-label {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--chrome-fg);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-mic-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--chrome-fg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-mic-btn:hover {
+            background-color: var(--chrome-hover);
+        }
+
+        .tab-count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border: 1.6px solid currentColor;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 700;
+            line-height: 1;
+            font-family: var(--font-google);
+        }
+
+        /* Compact Bottom Navigation Bar (Visible when Viewport Width <= 680px) */
+        .chrome-compact-bottom {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 620;
+            height: calc(48px + env(safe-area-inset-bottom, 0px));
+            padding: 0 12px env(safe-area-inset-bottom, 0px) 12px;
+            background-color: var(--chrome-toolbar-bg);
+            border-top: 1px solid var(--chrome-border);
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.14);
+            user-select: none;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+
+        .chrome-compact-bottom.collapsed {
+            transform: translateY(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .compact-bottom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--chrome-fg);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-google);
+            transition: background-color 0.15s ease;
+        }
+
+        .compact-bottom-btn:hover {
+            background-color: var(--chrome-hover);
+        }
+
+        .compact-bottom-btn.disabled {
+            color: var(--chrome-disabled);
+            cursor: default;
+        }
+
+        .compact-bottom-btn.disabled:hover {
+            background: transparent;
+        }
+
+        /* Switch cleanly to Compact / Split-View Mode when viewport width <= 680px */
+        @media (max-width: 680px) {
+            .chrome-tab-strip,
+            .chrome-toolbar {
+                display: none;
+            }
+
+            .chrome-compact-top {
+                display: flex;
+            }
+
+            .chrome-compact-bottom {
+                display: flex;
+            }
+        }
+
+        /* --- Interactive Omnibox Overlay (Real Focusable Input + Native Keyboard + visualViewport) --- */
+        .omnibox-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.44);
+            z-index: 1550;
+            backdrop-filter: blur(1.5px);
+        }
+
+        .omnibox-backdrop.open {
+            display: block;
+        }
+
+        .url-popover {
+            display: none;
+            position: fixed;
+            top: calc(52px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translate(-50%, 0);
+            width: min(94vw, 720px);
+            background-color: #2d2e30;
+            color: #e8eaed;
+            border: 1px solid #3c4043;
+            border-radius: 26px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+            padding: 10px 12px 12px 12px;
+            z-index: 1600;
+            font-family: var(--font-google);
+            transition: top 0.14s ease-out, left 0.14s ease-out;
+        }
+
+        .url-popover.open {
+            display: block;
+            animation: popoverReveal 0.15s ease-out;
+        }
+
+        @keyframes popoverReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .omnibox-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 44px;
+            padding: 0 8px 0 4px;
+            border-radius: 22px;
+            background-color: #3c3d40;
+            border: 1px solid transparent;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-input-row:focus-within {
+            border-color: #5f6368;
+        }
+
+        .omnibox-plus-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #9aa0a6;
+            font-size: 21px;
+            font-weight: 300;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-plus-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #e8eaed;
+        }
+
+        .omnibox-real-input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: #e8eaed;
+            font-size: 14px;
+            font-weight: 400;
+            font-family: var(--font-google);
+            outline: none;
+        }
+
+        .omnibox-real-input::selection {
+            background-color: rgba(138, 180, 248, 0.36);
+            color: #e8eaed;
+        }
+
+        .omnibox-clear-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background-color: #202124;
+            color: #9aa0a6;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-clear-btn:hover {
+            background-color: #171717;
+            color: #e8eaed;
+        }
+
+        .omnibox-suggestions {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-family: var(--font-google);
+        }
+
+        .omnibox-suggestion-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 10px;
+            border: none;
+            border-radius: 14px;
+            background: transparent;
+            color: #e8eaed;
+            text-align: left;
+            cursor: pointer;
+            font-family: var(--font-google);
+            transition: background-color 0.14s ease;
+        }
+
+        .omnibox-suggestion-item:hover {
+            background-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .suggestion-icon-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background-color: #4f6ef7;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .suggestion-globe-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: transparent;
+            color: #9aa0a6;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .suggestion-text-wrap {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .suggestion-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e8eaed;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--font-google);
+        }
+
+        .suggestion-subtitle {
+            font-size: 12px;
+            font-weight: 400;
+            color: #9aa0a6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: var(--font-google);
+        }
+
+        /* --- Scroll Viewport for Google Form --- */
+        .form-scroll-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: var(--form-bg);
+            padding: calc(104px + env(safe-area-inset-top, 0px)) 16px calc(76px + env(safe-area-inset-bottom, 0px)) 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 680px) {
+            .form-scroll-viewport {
+                padding: calc(64px + env(safe-area-inset-top, 0px)) 12px calc(104px + env(safe-area-inset-bottom, 0px)) 12px;
+            }
+        }
+
+        @media (display-mode: standalone) {
+            .form-scroll-viewport {
+                padding-top: calc(20px + env(safe-area-inset-top, 0px));
+            }
+        }
+
+        .form-container {
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 12px;
+            position: relative;
+            color: #202124;
+            font-family: var(--font-google);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card.error-card {
+            border-color: #d93025;
+            box-shadow: 0 0 0 1px rgba(217, 48, 37, 0.16);
+        }
+
+        .card.header-card {
+            border-top: 10px solid var(--form-accent);
+            padding-top: 22px;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 12px;
+            line-height: 1.28;
+            font-family: var(--font-google);
+        }
+
+        .form-subtitle {
+            font-size: 14px;
+            color: #202124;
+            margin-bottom: 16px;
+            line-height: 1.55;
+            font-family: var(--font-google);
+        }
+
+        .account-row {
+            border-top: 1px solid #dadce0;
+            padding-top: 14px;
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #5f6368;
+            gap: 8px;
+            font-family: var(--font-google);
+        }
+
+        .account-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .account-email {
+            font-weight: 400;
+            color: #5f6368;
+            word-break: break-all;
+            font-family: var(--font-google);
+        }
+
+        .switch-link {
+            color: #1a73e8;
+            text-decoration: none;
+            font-weight: 400;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font-google);
+            font-size: 14px;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .switch-link:hover {
+            background-color: rgba(26, 115, 232, 0.08);
+            text-decoration: underline;
+        }
+
+        .required-note {
+            color: #d93025;
+            font-size: 14px;
+            border-top: 1px solid #dadce0;
+            padding-top: 12px;
+            font-family: var(--font-google);
+        }
+
+        .question-title {
+            font-size: 16px;
+            color: #202124;
+            margin-bottom: 18px;
+            font-weight: 400;
+            line-height: 1.45;
+            font-family: var(--font-google);
+        }
+
+        .required-star {
+            color: #d93025;
+            margin-left: 2px;
+        }
+
+        .field-error-msg {
+            display: none;
+            color: #d93025;
+            font-size: 12px;
+            margin-top: 10px;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-google);
+        }
+
+        .field-error-msg.visible {
+            display: flex;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #202124;
+            cursor: pointer;
+            line-height: 1.4;
+            font-family: var(--font-google);
+        }
+
+        .option-label:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-label input[type="radio"],
+        .option-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 14px;
+            accent-color: #5f6368;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Single-column vertical list for ห้องที่ 1 through 15 */
+        .room-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .room-list .option-label {
+            margin-bottom: 0;
+        }
+
+        .room-option-text {
+            font-size: 14px;
+            color: #202124;
+            line-height: 1.4;
+            user-select: none;
+            font-family: var(--font-google);
+        }
+
+        .text-input {
+            width: 100%;
+            max-width: 300px;
+            border: none;
+            border-bottom: 1px solid #dadce0;
+            padding: 8px 0;
+            font-size: 14px;
+            font-family: var(--font-google);
+            color: #202124;
+            background-color: transparent;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .text-input::placeholder {
+            color: #80868b;
+        }
+
+        .text-input:focus {
+            border-bottom: 2px solid var(--form-btn);
+        }
+
+        .other-input {
+            border: none;
+            border-bottom: 1px solid #dadce0;
+            margin-left: 10px;
+            padding: 4px 2px;
+            font-size: 14px;
+            font-family: var(--font-google);
+            color: #202124;
+            background-color: transparent;
+            outline: none;
+            flex: 1;
+            min-width: 180px;
+            max-width: 360px;
+            transition: border-color 0.2s;
+        }
+
+        .other-input:focus {
+            border-bottom: 2px solid var(--form-btn);
+        }
+
+        /* Bottom Action Bar: Submit, Centered Green Progress Indicator, Page Info, Clear Form */
+        .actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 16px;
+            padding: 4px 0;
+            font-family: var(--font-google);
+        }
+
+        .submit-btn {
+            background-color: var(--form-btn);
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 9px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-google);
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.15s;
+            flex-shrink: 0;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--form-btn-hover);
+        }
+
+        .progress-track-wrap {
+            flex: 1;
+            max-width: 240px;
+            display: flex;
+            align-items: center;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--progress-track);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 100%;
+            height: 100%;
+            background-color: var(--progress-green);
+            border-radius: 4px;
+        }
+
+        .page-info {
+            font-size: 12px;
+            color: #202124;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: none;
+            color: var(--form-btn);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-google);
+            cursor: pointer;
+            padding: 8px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background-color 0.15s;
+        }
+
+        .clear-btn:hover {
+            background-color: rgba(0, 131, 143, 0.08);
+        }
+
+        /* Google Forms Footer Disclaimer */
+        .footer-disclaimer {
+            text-align: left;
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 14px;
+            line-height: 1.85;
+            font-family: var(--font-google);
+        }
+
+        .footer-top-note {
+            margin-bottom: 10px;
+            color: #5f6368;
+            font-family: var(--font-google);
+        }
+
+        .footer-center-block {
+            text-align: center;
+            font-family: var(--font-google);
+        }
+
+        .footer-disclaimer button.link-btn {
+            background: none;
+            border: none;
+            color: #5f6368;
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: var(--font-google);
+            font-size: 12px;
+            padding: 0 2px;
+        }
+
+        .google-forms-brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-family: var(--font-google);
+        }
+
+        .google-forms-brand {
+            font-size: 20px;
+            color: #5f6368;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+            line-height: 1.2;
+            font-family: var(--font-google);
+        }
+
+        .google-forms-brand .g-word {
+            font-weight: 600;
+        }
+
+        .footer-help-link {
+            font-size: 12px;
+            color: #5f6368;
+            text-decoration: none;
+            font-family: var(--font-google);
+        }
+
+        .footer-help-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Post-Submission Confirmation Screen */
+        #success-view {
+            display: none;
+        }
+
+        .success-message {
+            font-size: 14px;
+            color: #202124;
+            margin-bottom: 14px;
+            font-family: var(--font-google);
+        }
+
+        .resubmit-link {
+            color: #1a73e8;
+            font-size: 14px;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font-google);
+            padding: 0;
+        }
+
+        /* Session Log Drawer / Panel */
+        .log-panel {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .log-panel.visible {
+            display: block;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .log-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #202124;
+            font-family: var(--font-google);
+        }
+
+        .log-clear-btn {
+            border: 1px solid #dadce0;
+            background-color: #ffffff;
+            color: #d93025;
+            font-family: var(--font-google);
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .log-empty {
+            font-size: 13px;
+            color: #5f6368;
+            padding: 8px 0;
+            font-family: var(--font-google);
+        }
+
+        .log-item {
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid var(--form-accent);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background-color: #fafafa;
+            font-size: 13px;
+            line-height: 1.55;
+            font-family: var(--font-google);
+        }
+
+        .log-item-meta {
+            font-size: 11px;
+            color: #5f6368;
+            margin-bottom: 3px;
+            font-family: var(--font-google);
+        }
+
+        /* Floating '?' Help Button */
+        .help-circle-btn {
+            position: fixed;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            left: 14px;
+            z-index: 800;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: var(--help-btn-bg);
+            border: 1px solid var(--help-btn-border);
+            color: var(--help-btn-fg);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font-google);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+            transition: transform 0.15s;
+        }
+
+        .help-circle-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 680px) {
+            .help-circle-btn {
+                bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        /* Toast Banner */
+        .sim-toast {
+            display: none;
+            background-color: #1f1f1f;
+            color: #ffffff;
+            font-size: 13px;
+            font-family: var(--font-google);
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            position: fixed;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2600;
+            max-width: 90%;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+            .sim-toast {
+                bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        .sim-toast.visible {
+            display: flex;
+            animation: toastFadeIn 0.18s ease-out;
+        }
+
+        @keyframes toastFadeIn {
+            from { opacity: 0; transform: translate(-50%, 6px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        /* --- Two-Step Google Sign-In Dialog --- */
+        .g-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(32, 33, 36, 0.58);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(2px);
+        }
+
+        .g-modal-overlay.open {
+            display: flex;
+        }
+
+        /* 1:1 Proportioned Sign-In Prompt Card ("ลงชื่อเข้าใช้เพื่อดำเนินการต่อ") */
+        .signin-prompt-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.45);
+            z-index: 1950;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .signin-prompt-overlay.open {
+            display: flex;
+        }
+
+        .signin-prompt-card {
+            width: 100%;
+            max-width: 288px;
+            min-height: 224px;
+            background-color: #ffffff;
+            color: #202124;
+            border-radius: 2px;
+            padding: 20px 22px 18px 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-family: var(--font-google);
+        }
+
+        .signin-prompt-title {
+            font-size: 16.5px;
+            font-weight: 500;
+            color: #202124;
+            line-height: 1.35;
+            margin-bottom: 10px;
+            text-align: left;
+            font-family: var(--font-google);
+        }
+
+        .signin-prompt-subtitle {
+            font-size: 12px;
+            font-weight: 400;
+            color: #3c4043;
+            line-height: 1.45;
+            margin-bottom: 8px;
+            text-align: left;
+            font-family: var(--font-google);
+        }
+
+        .signin-prompt-report {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #2962ff;
+            font-size: 12px;
+            font-weight: 400;
+            text-decoration: underline;
+            cursor: pointer;
+            text-align: left;
+            align-self: flex-start;
+            font-family: var(--font-google);
+        }
+
+        .signin-prompt-report:hover {
+            color: #1565c0;
+        }
+
+        .signin-prompt-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 28px;
+            padding-right: 6px;
+        }
+
+        .signin-prompt-action {
+            background: none;
+            border: none;
+            padding: 4px 6px;
+            color: #3f67a8;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: var(--font-google);
+        }
+
+        .signin-prompt-action:hover {
+            color: #1a73e8;
+            text-decoration: underline;
+        }
+
+        .g-modal-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 448px;
+            border-radius: 28px;
+            padding: 36px 36px 28px 36px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+            position: relative;
+            overflow-y: auto;
+            color: #1f1f1f;
+            max-height: 92vh;
+            font-family: var(--font-google);
+        }
+
+        .g-progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #e8f0fe;
+            overflow: hidden;
+            display: none;
+        }
+
+        .g-progress-bar.active {
+            display: block;
+        }
+
+        .g-progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            background-color: var(--g-blue);
+            animation: gLoadingSlide 0.9s infinite ease-in-out;
+        }
+
+        @keyframes gLoadingSlide {
+            0% { left: -40%; width: 40%; }
+            50% { left: 30%; width: 55%; }
+            100% { left: 100%; width: 40%; }
+        }
+
+        .g-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #5f6368;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-google);
+        }
+
+        .g-modal-close:hover {
+            background-color: #f1f3f4;
+        }
+
+        .g-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .g-modal-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 6px;
+            font-family: var(--font-google);
+        }
+
+        .g-modal-subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #202124;
+            margin-bottom: 24px;
+            font-family: var(--font-google);
+        }
+
+        .g-email-chip-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .g-email-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #dadce0;
+            border-radius: 16px;
+            padding: 4px 12px 4px 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3c4043;
+            background-color: #ffffff;
+            cursor: pointer;
+            max-width: 100%;
+            font-family: var(--font-google);
+        }
+
+        .g-chip-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #1a73e8;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: var(--font-google);
+        }
+
+        .g-chip-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: var(--font-google);
+        }
+
+        .g-field {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .g-input {
+            width: 100%;
+            height: 54px;
+            border: 1px solid #747775;
+            border-radius: 6px;
+            padding: 16px 14px 8px 14px;
+            font-size: 16px;
+            font-family: var(--font-google);
+            color: #1f1f1f;
+            background-color: transparent;
+            outline: none;
+        }
+
+        .g-input:focus {
+            border-color: #1a73e8;
+            border-width: 2px;
+            padding: 15px 13px 7px 13px;
+        }
+
+        .g-input.g-input-error {
+            border-color: #d93025;
+        }
+
+        .g-label {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            color: #5f6368;
+            background-color: #ffffff;
+            padding: 0 4px;
+            pointer-events: none;
+            transition: all 0.15s ease;
+            font-family: var(--font-google);
+        }
+
+        .g-input:focus + .g-label,
+        .g-input:not(:placeholder-shown) + .g-label {
+            top: 0;
+            font-size: 12px;
+            color: #1a73e8;
+        }
+
+        .g-field-error {
+            display: none;
+            color: #d93025;
+            font-size: 12px;
+            margin-top: 6px;
+            font-family: var(--font-google);
+        }
+
+        .g-field-error.visible {
+            display: block;
+        }
+
+        .g-helper-link {
+            background: none;
+            border: none;
+            color: #1a73e8;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-google);
+            cursor: pointer;
+            padding: 4px 0;
+            margin-bottom: 14px;
+            display: inline-block;
+        }
+
+        .g-quick-account {
+            border-top: 1px solid #e0e0e0;
+            margin-top: 10px;
+            padding-top: 12px;
+            margin-bottom: 20px;
+        }
+
+        .g-quick-label {
+            font-size: 12px;
+            color: #5f6368;
+            margin-bottom: 8px;
+            font-family: var(--font-google);
+        }
+
+        .g-account-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-google);
+        }
+
+        .g-account-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .g-account-item-email {
+            font-size: 14px;
+            font-weight: 500;
+            color: #202124;
+            word-break: break-all;
+            font-family: var(--font-google);
+        }
+
+        .g-modal-note {
+            font-size: 12px;
+            color: #5f6368;
+            line-height: 1.5;
+            margin-bottom: 22px;
+            font-family: var(--font-google);
+        }
+
+        .g-show-pw-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #202124;
+            margin: 6px 0 22px 0;
+            cursor: pointer;
+            font-family: var(--font-google);
+        }
+
+        .g-show-pw-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1a73e8;
+            cursor: pointer;
+        }
+
+        .g-modal-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .g-btn-text {
+            background: transparent;
+            border: none;
+            color: #1a73e8;
+            font-family: var(--font-google);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .g-btn-primary {
+            background-color: var(--g-blue);
+            color: #ffffff;
+            border: none;
+            font-family: var(--font-google);
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .g-btn-primary:hover {
+            background-color: var(--g-blue-hover);
+        }
+
+        .g-step {
+            display: none;
+        }
+
+        .g-step.active {
+            display: block;
+        }
+
+        /* Responsive Form Adjustments */
+        @media (max-width: 640px) {
+            .card {
+                padding: 18px 16px;
+            }
+
+            .form-title {
+                font-size: 24px;
+            }
+
+            .text-input,
+            .other-input {
+                max-width: 100%;
+                width: 100%;
+                margin-left: 0;
+                margin-top: 6px;
+            }
+
+            .actions-row {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .progress-track-wrap {
+                max-width: 100%;
+                width: 100%;
+                order: 3;
+            }
+
+            .g-modal-overlay {
+                padding: 0;
+                background-color: #ffffff;
+            }
+
+            .g-modal-card {
+                max-width: 100%;
+                height: 100%;
+                max-height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 44px 24px 28px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Simulated Google Chrome Top Header -->
+    <header class="chrome-top-header" id="chromeTopHeader">
+        <!-- Full-Screen Tab Strip -->
+        <div class="chrome-tab-strip">
+            <div class="chrome-active-tab">
+                <svg class="tab-favicon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="4" fill="#6c5ce7"/>
+                    <circle cx="7.2" cy="8.2" r="1.25" fill="#ffffff"/>
+                    <line x1="10.8" y1="8.2" x2="17" y2="8.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="7.2" cy="12" r="1.25" fill="#ffffff"/>
+                    <line x1="10.8" y1="12" x2="17" y2="12" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="7.2" cy="15.8" r="1.25" fill="#ffffff"/>
+                    <line x1="10.8" y1="15.8" x2="17" y2="15.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="tab-title">บันทึกนักเรียนมาสาย</span>
+                <button type="button" class="tab-close-btn" onclick="showToast('แท็บนี้กำลังเปิดใช้งานอยู่')" title="ปิดแท็บ" aria-label="ปิดแท็บ">&times;</button>
+            </div>
+            <button type="button" class="tab-plus-btn" onclick="showToast('จำลองหน้าต่างแท็บเดียวสำหรับแบบฟอร์มนี้')" title="แท็บใหม่" aria-label="แท็บใหม่">+</button>
+        </div>
+
+        <!-- Full-Screen Navigation & Pill Address Bar Toolbar -->
+        <div class="chrome-toolbar">
+            <button type="button" class="toolbar-icon-btn disabled" title="ย้อนกลับ" aria-label="ย้อนกลับ">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn disabled" title="ไปข้างหน้า" aria-label="ไปข้างหน้า">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" id="btnReload" onclick="reloadSimulatedPage()" title="โหลดหน้านี้ใหม่" aria-label="โหลดหน้านี้ใหม่">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+            </button>
+
+            <div class="chrome-omnibox" onclick="openUrlPopover()" title="แตะเพื่อดูลิงก์แบบเต็มและเปิดคีย์บอร์ด">
+                <span class="omnibox-left-spacer" aria-hidden="true"></span>
+                <span class="omnibox-host-label" id="omniboxHostLabel">docs.google.com</span>
+                <button type="button" class="omnibox-mic-btn" onclick="event.stopPropagation(); showToast('รองรับการพิมพ์ลิงก์ผ่านคีย์บอร์ดของเครื่อง');" title="ค้นหาด้วยเสียง" aria-label="ค้นหาด้วยเสียง">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <button type="button" class="toolbar-icon-btn" onclick="showToast('Google ฟอร์ม • โรงเรียนพะเยาพิทยาคม')" title="Google AI / ข้อมูลหน้า" aria-label="Google AI / ข้อมูลหน้า">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/>
+                </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" onclick="handleShareAction()" title="แชร์" aria-label="แชร์">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V3"></path>
+                    <polyline points="7 8 12 3 17 8"></polyline>
+                    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+                </svg>
+            </button>
+            <button type="button" class="toolbar-icon-btn" onclick="showToast('เปิดอยู่ 1 แท็บ')" title="จำนวนแท็บ" aria-label="จำนวนแท็บ">
+                <span class="tab-count-badge">1</span>
+            </button>
+            <button type="button" class="toolbar-icon-btn" onclick="openUrlPopover()" title="ตัวเลือกเพิ่มเติมและลิงก์เต็ม" aria-label="ตัวเลือกเพิ่มเติมและลิงก์เต็ม">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="2"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <circle cx="19" cy="12" r="2"></circle>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Compact / Split-View Top Bar: Share Left | Centered Pill | More Right -->
+        <div class="chrome-compact-top">
+            <button type="button" class="toolbar-icon-btn" onclick="handleShareAction()" title="แชร์" aria-label="แชร์">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V3"></path>
+                    <polyline points="7 8 12 3 17 8"></polyline>
+                    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+                </svg>
+            </button>
+
+            <div class="chrome-omnibox" onclick="openUrlPopover()" title="แตะเพื่อดูลิงก์แบบเต็มและเปิดคีย์บอร์ด">
+                <span class="omnibox-host-label" id="compactOmniboxHostLabel">docs.google.com</span>
+            </div>
+
+            <button type="button" class="toolbar-icon-btn" onclick="openUrlPopover()" title="ตัวเลือกเพิ่มเติมและลิงก์เต็ม" aria-label="ตัวเลือกเพิ่มเติมและลิงก์เต็ม">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="2"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <circle cx="19" cy="12" r="2"></circle>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Interactive Omnibox Backdrop & Real Focusable URL Input Popover -->
+    <div class="omnibox-backdrop" id="omniboxBackdrop" onclick="closeUrlPopover()"></div>
+    <div class="url-popover" id="urlPopover" role="dialog" aria-label="แถบที่อยู่และลิงก์แบบเต็ม">
+        <div class="omnibox-input-row">
+            <button type="button" class="omnibox-plus-btn" onclick="handleOmniboxNewInput()" title="พิมพ์ลิงก์ใหม่" aria-label="พิมพ์ลิงก์ใหม่">+</button>
+            <input
+                type="url"
+                id="omniboxRealInput"
+                class="omnibox-real-input"
+                inputmode="url"
+                enterkeyhint="go"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="ลิงก์แบบเต็ม"
+            >
+            <button type="button" class="omnibox-clear-btn" onclick="clearOmniboxInput()" title="ล้างข้อความ" aria-label="ล้างข้อความ">&times;</button>
+        </div>
+
+        <div class="omnibox-suggestions">
+            <button type="button" class="omnibox-suggestion-item" onclick="selectFormSuggestion()">
+                <span class="suggestion-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="7" y1="8" x2="8.5" y2="8"/>
+                        <line x1="11.5" y1="8" x2="17" y2="8"/>
+                        <line x1="7" y1="12" x2="8.5" y2="12"/>
+                        <line x1="11.5" y1="12" x2="17" y2="12"/>
+                        <line x1="7" y1="16" x2="8.5" y2="16"/>
+                        <line x1="11.5" y1="16" x2="17" y2="16"/>
+                    </svg>
+                </span>
+                <span class="suggestion-text-wrap">
+                    <span class="suggestion-title">บันทึกนักเรียนมาสาย</span>
+                    <span class="suggestion-subtitle" id="suggestionUrlSubtitle">docs.google.com/forms/d/e/1FAIpQLSf73oldQFwRGPD0Ba7ZunV-Xh5jTKXvMNID7I8jpU0Tycjho/viewform</span>
+                </span>
+            </button>
+
+            <button type="button" class="omnibox-suggestion-item" onclick="handleCopiedLinkRow()">
+                <span class="suggestion-globe-box" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                    </svg>
+                </span>
+                <span class="suggestion-text-wrap">
+                    <span class="suggestion-title" id="copiedLinkTitle">ข้อความที่คุณคัดลอก</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scrollable Form Viewport -->
+    <main class="form-scroll-viewport" id="formScrollViewport">
+        <div class="form-container">
+            <!-- Header Card -->
+            <div class="card header-card">
+                <h1 class="form-title">บันทึกนักเรียนมาสาย</h1>
+                <p class="form-subtitle">งานสารวัตรนักเรียน กลุ่มบริหารงานบุคคล(ส่งเสริมกิจการนักเรียน) โรงเรียนพะเยาพิทยาคม</p>
+
+                <div class="account-row">
+                    <div class="account-info">
+                        <span class="account-email" id="headerAccountEmail">ยังไม่ได้ลงชื่อเข้าใช้</span>
+                        <button type="button" class="switch-link" id="headerAccountActionBtn" onclick="openAccountModal()">ลงชื่อเข้าใช้</button>
+                    </div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" title="บันทึกฉบับร่าง">
+                        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                        <polyline points="9 13.5 11.2 15.7 15.2 11.7"></polyline>
+                    </svg>
+                </div>
+
+                <div class="required-note">* ระบุว่าเป็นคำถามที่จำเป็น</div>
+            </div>
+
+            <!-- Main Form -->
+            <form id="late-form" onsubmit="handleSubmit(event)" novalidate>
+                <!-- 1. อีเมล * -->
+                <div class="card" id="card-email">
+                    <div class="question-title">อีเมล <span class="required-star">*</span></div>
+                    <label class="option-label">
+                        <input type="checkbox" id="emailConfirm">
+                        <span id="checkboxAccountLabel">บันทึกลงชื่อเข้าใช้บัญชี Google เพื่อรวมอีเมลกับคำตอบของฉัน</span>
+                    </label>
+                    <div class="field-error-msg" id="err-email">
+                        <span>⚠</span><span>กรุณาทำเครื่องหมายเลือกอีเมลก่อนส่งแบบฟอร์ม</span>
+                    </div>
+                </div>
+
+                <!-- 2. คำนำหน้า * -->
+                <div class="card" id="card-prefix">
+                    <div class="question-title">คำนำหน้า <span class="required-star">*</span></div>
+                    <label class="option-label"><input type="radio" name="prefix" value="เด็กชาย"><span>เด็กชาย</span></label>
+                    <label class="option-label"><input type="radio" name="prefix" value="เด็กหญิง"><span>เด็กหญิง</span></label>
+                    <label class="option-label"><input type="radio" name="prefix" value="นาย"><span>นาย</span></label>
+                    <label class="option-label"><input type="radio" name="prefix" value="นางสาว"><span>นางสาว</span></label>
+                    <div class="field-error-msg" id="err-prefix">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 3. ชื่อ-นามสกุล * -->
+                <div class="card" id="card-fullname">
+                    <div class="question-title">ชื่อ-นามสกุล <span class="required-star">*</span></div>
+                    <input type="text" class="text-input" id="fullName" placeholder="คำตอบของคุณ">
+                    <div class="field-error-msg" id="err-fullname">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 4. ระดับชั้นมัธยมศึกษาปีที่ * -->
+                <div class="card" id="card-grade">
+                    <div class="question-title">ระดับชั้นมัธยมศึกษาปีที่ <span class="required-star">*</span></div>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.1"><span>ม.1</span></label>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.2"><span>ม.2</span></label>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.3"><span>ม.3</span></label>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.4"><span>ม.4</span></label>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.5"><span>ม.5</span></label>
+                    <label class="option-label"><input type="radio" name="grade" value="ม.6"><span>ม.6</span></label>
+                    <div class="field-error-msg" id="err-grade">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 5. ห้องที่ * (Single-Column Vertical List 1–15) -->
+                <div class="card" id="card-room">
+                    <div class="question-title">ห้องที่ <span class="required-star">*</span></div>
+                    <div class="room-list">
+                        <label class="option-label"><input type="radio" name="room" value="1"><span class="room-option-text">1</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="2"><span class="room-option-text">2</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="3"><span class="room-option-text">3</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="4"><span class="room-option-text">4</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="5"><span class="room-option-text">5</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="6"><span class="room-option-text">6</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="7"><span class="room-option-text">7</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="8"><span class="room-option-text">8</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="9"><span class="room-option-text">9</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="10"><span class="room-option-text">10</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="11"><span class="room-option-text">11</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="12"><span class="room-option-text">12</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="13"><span class="room-option-text">13</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="14"><span class="room-option-text">14</span></label>
+                        <label class="option-label"><input type="radio" name="room" value="15"><span class="room-option-text">15</span></label>
+                    </div>
+                    <div class="field-error-msg" id="err-room">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 6. รหัสประจำตัวนักเรียน * -->
+                <div class="card" id="card-studentid">
+                    <div class="question-title">รหัสประจำตัวนักเรียน <span class="required-star">*</span></div>
+                    <input type="text" class="text-input" id="studentId" placeholder="คำตอบของคุณ">
+                    <div class="field-error-msg" id="err-studentid">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 7. สาเหตุการมาสาย * -->
+                <div class="card" id="card-reason">
+                    <div class="question-title">สาเหตุการมาสาย <span class="required-star">*</span></div>
+                    <label class="option-label"><input type="radio" name="reason" value="ตื่นสาย"><span>ตื่นสาย</span></label>
+                    <label class="option-label"><input type="radio" name="reason" value="ทำธุระกับผู้ปกครอง"><span>ทำธุระกับผู้ปกครอง</span></label>
+                    <label class="option-label"><input type="radio" name="reason" value="น้ำมันหมด/รถเสีย"><span>น้ำมันหมด/รถเสีย</span></label>
+                    <label class="option-label">
+                        <input type="radio" name="reason" value="อื่นๆ" id="reasonOtherRadio">
+                        <span>อื่นๆ:</span>
+                        <input type="text" class="other-input" id="reasonOtherText" placeholder="">
+                    </label>
+                    <div class="field-error-msg" id="err-reason">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- 8. ผิดระเบียบ -->
+                <div class="card" id="card-misconduct">
+                    <div class="question-title">ผิดระเบียบ</div>
+                    <label class="option-label"><input type="checkbox" name="misconduct" value="แต่งกายผิดระเบียบ"><span>แต่งกายผิดระเบียบ</span></label>
+                    <label class="option-label"><input type="checkbox" name="misconduct" value="ย้อมสีผม"><span>ย้อมสีผม</span></label>
+                    <label class="option-label"><input type="checkbox" name="misconduct" value="โบว์ต่างสี"><span>โบว์ต่างสี</span></label>
+                    <label class="option-label"><input type="checkbox" name="misconduct" value="รองเท้าผิดระเบียบ"><span>รองเท้าผิดระเบียบ</span></label>
+                    <label class="option-label"><input type="checkbox" name="misconduct" value="ไม่มี" id="misconductNoneCheckbox"><span>ไม่มี</span></label>
+                    <label class="option-label">
+                        <input type="checkbox" name="misconduct" value="อื่นๆ" id="misconductOtherCheckbox">
+                        <span>อื่นๆ:</span>
+                        <input type="text" class="other-input" id="misconductOtherText" placeholder="">
+                    </label>
+                </div>
+
+                <!-- 9. ผู้บันทึก * -->
+                <div class="card" id="card-recorder">
+                    <div class="question-title">ผู้บันทึก <span class="required-star">*</span></div>
+                    <input type="text" class="text-input" id="recorderName" placeholder="คำตอบของคุณ">
+                    <div class="field-error-msg" id="err-recorder">
+                        <span>⚠</span><span>คำถามนี้จำเป็นต้องตอบ</span>
+                    </div>
+                </div>
+
+                <!-- Bottom Action Bar with Centered Green Progress Bar -->
+                <div class="actions-row">
+                    <button type="submit" class="submit-btn">ส่ง</button>
+                    <div class="progress-track-wrap" aria-label="ความคืบหน้าของแบบฟอร์ม">
+                        <div class="progress-track">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                    <span class="page-info">หน้า 1 จาก 1</span>
+                    <button type="button" class="clear-btn" onclick="clearFormInputs()">ล้างแบบฟอร์ม</button>
+                </div>
+            </form>
+
+            <!-- Post-Submission Confirmation Screen -->
+            <div class="card" id="success-view">
+                <p class="success-message">บันทึกคำตอบของคุณไว้แล้ว</p>
+                <button type="button" class="resubmit-link" onclick="resetForm()">ส่งคำตอบเพิ่มอีก</button>
+            </div>
+
+            <!-- Session Log Drawer / Panel -->
+            <div class="card log-panel" id="logPanel">
+                <div class="log-header">
+                    <span class="log-title">รายการที่บันทึกในเซสชันนี้</span>
+                    <button type="button" class="log-clear-btn" onclick="clearSessionLogs()">ล้างประวัติทั้งหมด</button>
+                </div>
+                <div id="logListContainer">
+                    <p class="log-empty">ยังไม่มีข้อมูลที่บันทึกในรอบนี้</p>
+                </div>
+            </div>
+
+            <!-- Google Forms Footer -->
+            <div class="footer-disclaimer">
+                <div class="footer-top-note">ห้ามส่งรหัสผ่านใน Google ฟอร์ม</div>
+                <div class="footer-center-block">
+                    <div>
+                        เนื้อหานี้มิได้ถูกสร้างขึ้นหรือรับรองโดย Google  -
+                        <button type="button" class="link-btn" onclick="showToast('ติดต่อผู้ดูแลระบบงานสารวัตรนักเรียน')">ติดต่อเจ้าของแบบฟอร์ม</button>
+                        -
+                        <button type="button" class="link-btn" onclick="showToast('ข้อกำหนดในการให้บริการ (โหมดจำลอง)')">ข้อกำหนดในการให้บริการ</button>
+                        -
+                        <button type="button" class="link-btn" onclick="showToast('นโยบายความเป็นส่วนตัว (โหมดจำลอง)')">นโยบายความเป็นส่วนตัว</button>
+                    </div>
+                    <div>
+                        แบบฟอร์มนี้ดูน่าสงสัยใช่ไหม
+                        <button type="button" class="link-btn" onclick="showToast('รายงานแบบฟอร์มจำลองแล้ว')">รายงาน</button>
+                    </div>
+                    <div class="google-forms-brand-row">
+                        <span class="google-forms-brand"><span class="g-word">Google</span> ฟอร์ม</span>
+                        <a href="#help" class="footer-help-link" onclick="event.preventDefault(); showToast('ความช่วยเหลือและความคิดเห็น');">ความช่วยเหลือและความคิดเห็น</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Compact / Split-View Bottom Navigation Bar (Visible <= 680px) -->
+    <nav class="chrome-compact-bottom" id="chromeCompactBottom" aria-label="แถบนำทางด้านล่าง">
+        <button type="button" class="compact-bottom-btn disabled" title="ย้อนกลับ" aria-label="ย้อนกลับ">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
+        <button type="button" class="compact-bottom-btn disabled" title="ไปข้างหน้า" aria-label="ไปข้างหน้า">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        </button>
+        <button type="button" class="compact-bottom-btn" onclick="showToast('จำลองหน้าต่างแท็บเดียวสำหรับแบบฟอร์มนี้')" title="แท็บใหม่" aria-label="แท็บใหม่">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+        <button type="button" class="compact-bottom-btn" onclick="showToast('เปิดอยู่ 1 แท็บ')" title="จำนวนแท็บ" aria-label="จำนวนแท็บ">
+            <span class="tab-count-badge">1</span>
+        </button>
+        <button type="button" class="compact-bottom-btn" onclick="showToast('Google ฟอร์ม • โรงเรียนพะเยาพิทยาคม')" title="Google AI / ข้อมูลหน้า" aria-label="Google AI / ข้อมูลหน้า">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/>
+            </svg>
+        </button>
+    </nav>
+</div>
+
+<!-- Floating '?' Help Button -->
+<button type="button" class="help-circle-btn" title="ความช่วยเหลือและความคิดเห็น" aria-label="ความช่วยเหลือและความคิดเห็น" onclick="showToast('แบบฟอร์มนี้เป็นหน้าเว็บจำลองสำหรับทดสอบการบันทึกนักเรียนมาสาย')">?</button>
+
+<!-- Toast Notification -->
+<div class="sim-toast" id="simToast" role="status" aria-live="polite">
+    <span id="simToastText"></span>
+</div>
+
+<!-- 1:1 Proportioned Sign-In Prompt Card ("ลงชื่อเข้าใช้เพื่อดำเนินการต่อ") -->
+<div class="signin-prompt-overlay" id="signInPromptOverlay" onclick="handleSignInPromptBackdropClick(event)">
+    <div class="signin-prompt-card" role="dialog" aria-modal="true" aria-labelledby="signInPromptTitle">
+        <div>
+            <h2 class="signin-prompt-title" id="signInPromptTitle">ลงชื่อเข้าใช้เพื่อดำเนินการต่อ</h2>
+            <p class="signin-prompt-subtitle">ต้องลงชื่อเข้าใช้เพื่อกรอกแบบฟอร์มนี้</p>
+            <button type="button" class="signin-prompt-report" onclick="handleReportAbuseFromPrompt()">รายงานการละเมิด</button>
+        </div>
+        <div class="signin-prompt-footer">
+            <button type="button" class="signin-prompt-action" onclick="proceedFromSignInPrompt()">ลงชื่อเข้าใช้</button>
+        </div>
+    </div>
+</div>
+
+<!-- Two-Step Google Sign-In Dialog -->
+<div class="g-modal-overlay" id="accountModal" onclick="handleModalBackdropClick(event)">
+    <div class="g-modal-card" role="dialog" aria-modal="true" aria-labelledby="gModalTitle">
+        <div class="g-progress-bar" id="gProgressBar"></div>
+        <button type="button" class="g-modal-close" onclick="closeAccountModal()" aria-label="ปิดหน้าต่าง">&times;</button>
+
+        <div class="g-logo" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+        </div>
+
+        <!-- Step 1: Email -->
+        <div class="g-step active" id="gStepEmail">
+            <h2 class="g-modal-title" id="gModalTitle">ลงชื่อเข้าใช้</h2>
+            <p class="g-modal-subtitle">ไปที่ Google ฟอร์ม</p>
+
+            <div class="g-field">
+                <input type="text" class="g-input" id="gEmailInput" placeholder=" " autocomplete="email">
+                <label for="gEmailInput" class="g-label">อีเมลหรือโทรศัพท์</label>
+                <div class="g-field-error" id="gEmailError">กรุณาป้อนอีเมลหรือหมายเลขโทรศัพท์</div>
+            </div>
+
+            <button type="button" class="g-helper-link" onclick="showToast('ในโหมดจำลอง สามารถป้อนอีเมลใดก็ได้')">หากลืมอีเมล</button>
+
+            <div class="g-quick-account" id="gQuickAccountSection" style="display: none;">
+                <div class="g-quick-label">บัญชีที่จำไว้ใน Cookie</div>
+                <button type="button" class="g-account-item" onclick="selectQuickEmail()">
+                    <span class="g-chip-avatar" id="gQuickAvatar">U</span>
+                    <span class="g-account-item-email" id="gQuickEmailText"></span>
+                </button>
+            </div>
+
+            <div class="g-modal-note">
+                ไม่ใช่คอมพิวเตอร์ของคุณใช่ไหม ใช้โหมดผู้เยี่ยมชมเพื่อลงชื่อเข้าใช้แบบส่วนตัว (โหมดจำลอง: ใส่อีเมลและรหัสผ่านอะไรก็ได้)
+            </div>
+
+            <div class="g-modal-actions">
+                <button type="button" class="g-btn-text" onclick="showToast('ในโหมดจำลอง สามารถกรอกอีเมลใดก็ได้เพื่อเข้าสู่ระบบ')">สร้างบัญชี</button>
+                <button type="button" class="g-btn-primary" onclick="goToPasswordStep()">ถัดไป</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Password -->
+        <div class="g-step" id="gStepPassword">
+            <h2 class="g-modal-title">ยินดีต้อนรับ</h2>
+            <div class="g-email-chip-wrap">
+                <button type="button" class="g-email-chip" onclick="backToEmailStep()" title="คลิกเพื่อเปลี่ยนอีเมล">
+                    <span class="g-chip-avatar" id="gChipAvatar">U</span>
+                    <span class="g-chip-text" id="gChipEmailText"></span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#5f6368"><path d="M7 10l5 5 5-5z"/></svg>
+                </button>
+            </div>
+
+            <div class="g-field">
+                <input type="password" class="g-input" id="gPasswordInput" placeholder=" " autocomplete="current-password">
+                <label for="gPasswordInput" class="g-label">ป้อนรหัสผ่านของคุณ</label>
+                <div class="g-field-error" id="gPasswordError">กรุณาป้อนรหัสผ่าน (กรอกอะไรก็ได้ในโหมดจำลอง)</div>
+            </div>
+
+            <label class="g-show-pw-row">
+                <input type="checkbox" id="gShowPwCheckbox" onchange="togglePasswordVisibility()">
+                <span>แสดงรหัสผ่าน</span>
+            </label>
+
+            <div class="g-modal-actions">
+                <button type="button" class="g-btn-text" onclick="showToast('ในโหมดจำลอง สามารถป้อนรหัสผ่านใดก็ได้')">ลืมรหัสผ่านใช่ไหม</button>
+                <button type="button" class="g-btn-primary" onclick="completeAccountSwitch()">ถัดไป</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Attach Web App Manifest for Standalone Home Screen installation
+    (function attachStandaloneManifest() {
+        try {
+            const svgIcon = encodeURIComponent(
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+                "<rect width='64' height='64' rx='14' fill='#00acc1'/>" +
+                "<rect x='16' y='14' width='32' height='36' rx='4' fill='#ffffff'/>" +
+                "<rect x='22' y='23' width='20' height='3.5' rx='1.5' fill='#00838f'/>" +
+                "<rect x='22' y='30.5' width='20' height='3.5' rx='1.5' fill='#00838f'/>" +
+                "<rect x='22' y='38' width='13' height='3.5' rx='1.5' fill='#00838f'/>" +
+                "</svg>"
+            );
+            const manifest = {
+                name: 'บันทึกนักเรียนมาสาย - โรงเรียนพะเยาพิทยาคม',
+                short_name: 'บันทึกมาสาย',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#dff4f8',
+                theme_color: '#00acc1',
+                icons: [
+                    {
+                        src: 'data:image/svg+xml,' + svgIcon,
+                        sizes: '192x192 512x512',
+                        type: 'image/svg+xml',
+                        purpose: 'any'
+                    }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = url;
+            document.head.appendChild(link);
+        } catch (err) {
+            console.warn('PWA manifest injection skipped:', err);
+        }
+    })();
+
+    const FORM_VIEW_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSf73oldQFwRGPD0Ba7ZunV-Xh5jTKXvMNID7I8jpU0Tycjho/viewform';
+    const FORM_RESPONSE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSf73oldQFwRGPD0Ba7ZunV-Xh5jTKXvMNID7I8jpU0Tycjho/formResponse';
+    const AUTH_COOKIE_NAME = 'ppk_late_auth_email';
+
+    let currentFullUrl = FORM_VIEW_URL;
+    let lastCopiedUrl = '';
+    let currentAccountEmail = '';
+    let pendingSwitchEmail = '';
+    let submittedRecords = [];
+    let toastTimeout = null;
+    let lastScrollTop = 0;
+
+    // --- Cookie Persistence for Signed-In Account ---
+    function setAuthCookie(email, days = 30) {
+        try {
+            const maxAge = days * 24 * 60 * 60;
+            document.cookie = `${AUTH_COOKIE_NAME}=${encodeURIComponent(email)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+        } catch (err) {
+            console.warn('Cookie write error:', err);
+        }
+    }
+
+    function getAuthCookie() {
+        try {
+            const cookies = document.cookie ? document.cookie.split(';') : [];
+            for (const part of cookies) {
+                const trimmed = part.trim();
+                if (trimmed.startsWith(AUTH_COOKIE_NAME + '=')) {
+                    const rawVal = trimmed.substring((AUTH_COOKIE_NAME + '=').length);
+                    const decoded = decodeURIComponent(rawVal).trim();
+                    if (decoded) return decoded;
+                }
+            }
+        } catch (err) {
+            console.warn('Cookie read error:', err);
+        }
+        return null;
+    }
+
+    function applySignedInAccount(email, saveToCookie = true) {
+        const cleanEmail = (email || '').trim();
+        currentAccountEmail = cleanEmail;
+
+        const headerEmailEl = document.getElementById('headerAccountEmail');
+        const headerActionBtn = document.getElementById('headerAccountActionBtn');
+        const checkboxLabelEl = document.getElementById('checkboxAccountLabel');
+
+        if (cleanEmail) {
+            if (saveToCookie) {
+                setAuthCookie(cleanEmail, 30);
+            }
+            if (headerEmailEl) headerEmailEl.textContent = cleanEmail;
+            if (headerActionBtn) headerActionBtn.textContent = 'สลับบัญชี';
+            if (checkboxLabelEl) {
+                checkboxLabelEl.textContent = `บันทึก ${cleanEmail} เป็นอีเมลที่จะรวมกับคำตอบของฉัน`;
+            }
+        } else {
+            if (headerEmailEl) headerEmailEl.textContent = 'ยังไม่ได้ลงชื่อเข้าใช้';
+            if (headerActionBtn) headerActionBtn.textContent = 'ลงชื่อเข้าใช้';
+            if (checkboxLabelEl) {
+                checkboxLabelEl.textContent = 'บันทึกลงชื่อเข้าใช้บัญชี Google เพื่อรวมอีเมลกับคำตอบของฉัน';
+            }
+        }
+    }
+
+    // --- Two-Step Google Sign-In Modal ---
+    function runSignInProgress(callback) {
+        const bar = document.getElementById('gProgressBar');
+        if (bar) bar.classList.add('active');
+        setTimeout(() => {
+            if (bar) bar.classList.remove('active');
+            if (typeof callback === 'function') callback();
+        }, 360);
+    }
+
+    function openSignInPrompt() {
+        const promptOverlay = document.getElementById('signInPromptOverlay');
+        if (promptOverlay) {
+            promptOverlay.classList.add('open');
+        } else {
+            openAccountModal();
+        }
+    }
+
+    function closeSignInPrompt() {
+        const promptOverlay = document.getElementById('signInPromptOverlay');
+        if (promptOverlay) {
+            promptOverlay.classList.remove('open');
+        }
+    }
+
+    function handleSignInPromptBackdropClick(event) {
+        if (event.target && event.target.id === 'signInPromptOverlay') {
+            closeSignInPrompt();
+        }
+    }
+
+    function handleReportAbuseFromPrompt() {
+        closeSignInPrompt();
+        showToast('ส่งรายงานการละเมิดแบบฟอร์มจำลองเรียบร้อยแล้ว');
+    }
+
+    function proceedFromSignInPrompt() {
+        closeSignInPrompt();
+        openAccountModal();
+    }
+
+    function openAccountModal() {
+        const modal = document.getElementById('accountModal');
+        const emailInput = document.getElementById('gEmailInput');
+        const quickSection = document.getElementById('gQuickAccountSection');
+        const quickText = document.getElementById('gQuickEmailText');
+        const quickAvatar = document.getElementById('gQuickAvatar');
+        if (!modal || !emailInput) return;
+
+        const savedEmail = currentAccountEmail || getAuthCookie();
+        if (quickSection) {
+            if (savedEmail) {
+                quickSection.style.display = 'block';
+                if (quickText) quickText.textContent = savedEmail;
+                if (quickAvatar) quickAvatar.textContent = (savedEmail[0] || 'U').toUpperCase();
+            } else {
+                quickSection.style.display = 'none';
+                if (quickText) quickText.textContent = '';
+                if (quickAvatar) quickAvatar.textContent = '';
+            }
+        }
+
+        emailInput.value = '';
+        emailInput.classList.remove('g-input-error');
+        document.getElementById('gEmailError').classList.remove('visible');
+
+        const pwInput = document.getElementById('gPasswordInput');
+        if (pwInput) {
+            pwInput.value = '';
+            pwInput.type = 'password';
+            pwInput.classList.remove('g-input-error');
+        }
+        document.getElementById('gShowPwCheckbox').checked = false;
+        document.getElementById('gPasswordError').classList.remove('visible');
+
+        document.getElementById('gStepEmail').classList.add('active');
+        document.getElementById('gStepPassword').classList.remove('active');
+
+        modal.classList.add('open');
+        setTimeout(() => emailInput.focus(), 100);
+    }
+
+    function closeAccountModal() {
+        const modal = document.getElementById('accountModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    function handleModalBackdropClick(event) {
+        if (event.target && event.target.id === 'accountModal') {
+            closeAccountModal();
+        }
+    }
+
+    function selectQuickEmail() {
+        const savedEmail = currentAccountEmail || getAuthCookie();
+        const emailInput = document.getElementById('gEmailInput');
+        if (savedEmail && emailInput) {
+            emailInput.value = savedEmail;
+            goToPasswordStep();
+        }
+    }
+
+    function goToPasswordStep() {
+        const emailInput = document.getElementById('gEmailInput');
+        const errEl = document.getElementById('gEmailError');
+        const val = emailInput.value.trim();
+
+        if (!val) {
+            emailInput.classList.add('g-input-error');
+            errEl.classList.add('visible');
+            emailInput.focus();
+            return;
+        }
+
+        emailInput.classList.remove('g-input-error');
+        errEl.classList.remove('visible');
+        pendingSwitchEmail = val;
+
+        runSignInProgress(() => {
+            document.getElementById('gChipEmailText').textContent = pendingSwitchEmail;
+            document.getElementById('gChipAvatar').textContent = (pendingSwitchEmail[0] || 'U').toUpperCase();
+            document.getElementById('gStepEmail').classList.remove('active');
+            document.getElementById('gStepPassword').classList.add('active');
+
+            const pwInput = document.getElementById('gPasswordInput');
+            pwInput.value = '';
+            pwInput.classList.remove('g-input-error');
+            document.getElementById('gPasswordError').classList.remove('visible');
+            setTimeout(() => pwInput.focus(), 80);
+        });
+    }
+
+    function backToEmailStep() {
+        document.getElementById('gStepPassword').classList.remove('active');
+        document.getElementById('gStepEmail').classList.add('active');
+        const emailInput = document.getElementById('gEmailInput');
+        if (emailInput) {
+            emailInput.value = pendingSwitchEmail || '';
+            setTimeout(() => emailInput.focus(), 100);
+        }
+    }
+
+    function togglePasswordVisibility() {
+        const pwInput = document.getElementById('gPasswordInput');
+        const cb = document.getElementById('gShowPwCheckbox');
+        if (pwInput && cb) pwInput.type = cb.checked ? 'text' : 'password';
+    }
+
+    function completeAccountSwitch() {
+        const pwInput = document.getElementById('gPasswordInput');
+        const errEl = document.getElementById('gPasswordError');
+        if (!pwInput.value) {
+            pwInput.classList.add('g-input-error');
+            errEl.classList.add('visible');
+            pwInput.focus();
+            return;
+        }
+
+        pwInput.classList.remove('g-input-error');
+        errEl.classList.remove('visible');
+
+        runSignInProgress(() => {
+            applySignedInAccount(pendingSwitchEmail, true);
+            const modal = document.getElementById('accountModal');
+            if (modal) modal.classList.remove('open');
+            showToast(`เข้าสู่ระบบและบันทึกบัญชี ${currentAccountEmail} ผ่าน Cookie แล้ว`);
+        });
+    }
+
+    // --- Scroll Collapse / Expand Animation for Chrome Bars ---
+    function bindScrollHeaderAnimation() {
+        const viewport = document.getElementById('formScrollViewport');
+        const topHeader = document.getElementById('chromeTopHeader');
+        const bottomBar = document.getElementById('chromeCompactBottom');
+        if (!viewport) return;
+
+        lastScrollTop = viewport.scrollTop;
+
+        viewport.addEventListener('scroll', () => {
+            const currentScroll = viewport.scrollTop;
+            const delta = currentScroll - lastScrollTop;
+
+            if (currentScroll <= 24) {
+                if (topHeader) topHeader.classList.remove('collapsed');
+                if (bottomBar) bottomBar.classList.remove('collapsed');
+            } else if (delta > 6 && currentScroll > 68) {
+                if (topHeader) topHeader.classList.add('collapsed');
+                if (bottomBar) bottomBar.classList.add('collapsed');
+                closeUrlPopover();
+            } else if (delta < -6) {
+                if (topHeader) topHeader.classList.remove('collapsed');
+                if (bottomBar) bottomBar.classList.remove('collapsed');
+            }
+
+            lastScrollTop = Math.max(0, currentScroll);
+        }, { passive: true });
+    }
+
+    // --- Omnibox Popover, Real Input Focus & Native Keyboard Viewport Sync ---
+    function updateUrlDisplays(fullUrl) {
+        currentFullUrl = fullUrl;
+        const inputEl = document.getElementById('omniboxRealInput');
+        if (inputEl && document.activeElement !== inputEl) {
+            inputEl.value = fullUrl;
+        }
+        const subtitleEl = document.getElementById('suggestionUrlSubtitle');
+        if (subtitleEl) {
+            subtitleEl.textContent = fullUrl.replace(/^https?:\/\//, '');
+        }
+        let host = 'docs.google.com';
+        try {
+            const parsed = new URL(fullUrl);
+            host = parsed.hostname || 'docs.google.com';
+        } catch (_) {
+            host = 'docs.google.com';
+        }
+        const hostLabel = document.getElementById('omniboxHostLabel');
+        const compactHostLabel = document.getElementById('compactOmniboxHostLabel');
+        if (hostLabel) hostLabel.textContent = host;
+        if (compactHostLabel) compactHostLabel.textContent = host;
+    }
+
+    function positionPopoverForViewport() {
+        const popover = document.getElementById('urlPopover');
+        if (!popover || !popover.classList.contains('open')) return;
+
+        const defaultTop = 52;
+        if (window.visualViewport) {
+            const vv = window.visualViewport;
+            const popoverHeight = popover.offsetHeight || 220;
+            const visibleBottom = vv.offsetTop + vv.height;
+            const maxTop = Math.max(8 + vv.offsetTop, visibleBottom - popoverHeight - 10);
+            const targetTop = Math.min(defaultTop + vv.offsetTop, maxTop);
+            const centerX = vv.offsetLeft + (vv.width / 2);
+
+            popover.style.left = `${centerX}px`;
+            popover.style.top = `${targetTop}px`;
+            popover.style.transform = 'translate(-50%, 0)';
+        } else {
+            popover.style.left = '50%';
+            popover.style.top = `${defaultTop}px`;
+            popover.style.transform = 'translate(-50%, 0)';
+        }
+    }
+
+    function openUrlPopover() {
+        const backdrop = document.getElementById('omniboxBackdrop');
+        const popover = document.getElementById('urlPopover');
+        const inputEl = document.getElementById('omniboxRealInput');
+        if (!popover || !inputEl) return;
+
+        const topHeader = document.getElementById('chromeTopHeader');
+        const bottomBar = document.getElementById('chromeCompactBottom');
+        if (topHeader) topHeader.classList.remove('collapsed');
+        if (bottomBar) bottomBar.classList.remove('collapsed');
+
+        updateUrlDisplays(currentFullUrl);
+
+        if (backdrop) backdrop.classList.add('open');
+        popover.classList.add('open');
+        positionPopoverForViewport();
+
+        inputEl.focus({ preventScroll: true });
+        try {
+            inputEl.setSelectionRange(0, inputEl.value.length);
+        } catch (_) {
+            inputEl.select();
+        }
+    }
+
+    function closeUrlPopover() {
+        const backdrop = document.getElementById('omniboxBackdrop');
+        const popover = document.getElementById('urlPopover');
+        const inputEl = document.getElementById('omniboxRealInput');
+        if (inputEl && document.activeElement === inputEl) {
+            inputEl.blur();
+        }
+        if (popover) popover.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+    }
+
+    function clearOmniboxInput() {
+        const inputEl = document.getElementById('omniboxRealInput');
+        if (!inputEl) return;
+        inputEl.value = '';
+        inputEl.focus({ preventScroll: true });
+        positionPopoverForViewport();
+    }
+
+    function handleOmniboxNewInput() {
+        const inputEl = document.getElementById('omniboxRealInput');
+        if (!inputEl) return;
+        inputEl.value = '';
+        inputEl.focus({ preventScroll: true });
+        positionPopoverForViewport();
+        showToast('พิมพ์ลิงก์หรือคำค้นหาด้วยคีย์บอร์ดของเครื่อง');
+    }
+
+    function selectFormSuggestion() {
+        updateUrlDisplays(currentFullUrl);
+        closeUrlPopover();
+        showToast('เปิดหน้าบันทึกนักเรียนมาสาย');
+    }
+
+    function handleCopiedLinkRow() {
+        const inputEl = document.getElementById('omniboxRealInput');
+        const copiedTitle = document.getElementById('copiedLinkTitle');
+
+        if (lastCopiedUrl) {
+            if (inputEl) {
+                inputEl.value = lastCopiedUrl;
+                inputEl.focus({ preventScroll: true });
+            }
+            showToast('วางข้อความที่คัดลอกไว้ในช่องที่อยู่แล้ว');
+        } else {
+            copyFullUrl();
+            if (copiedTitle && lastCopiedUrl) {
+                copiedTitle.textContent = `ข้อความที่คุณคัดลอก: ${lastCopiedUrl}`;
+            }
+        }
+    }
+
+    function copyFullUrl() {
+        const inputEl = document.getElementById('omniboxRealInput');
+        const textToCopy = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : currentFullUrl;
+        lastCopiedUrl = textToCopy;
+
+        const copiedTitle = document.getElementById('copiedLinkTitle');
+        if (copiedTitle) copiedTitle.textContent = `ข้อความที่คุณคัดลอก: ${textToCopy}`;
+
+        const temp = document.createElement('textarea');
+        temp.value = textToCopy;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+            document.execCommand('copy');
+            showToast('คัดลอกลิงก์แบบเต็มเรียบร้อยแล้ว');
+        } catch (err) {
+            showToast('ไม่สามารถคัดลอกลิงก์ได้');
+        }
+        document.body.removeChild(temp);
+    }
+
+    function bindVisualViewportKeyboard() {
+        if (!window.visualViewport) return;
+        const onViewportChange = () => positionPopoverForViewport();
+        window.visualViewport.addEventListener('resize', onViewportChange);
+        window.visualViewport.addEventListener('scroll', onViewportChange);
+    }
+
+    function updateThemeStatusLabel() {
+        const statusEl = document.getElementById('urlThemeStatus');
+        if (!statusEl) return;
+        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        statusEl.textContent = `HTTPS • ธีมระบบ: ${isDark ? 'โหมดมืด' : 'โหมดสว่าง'}`;
+    }
+
+    function bindSystemThemeListener() {
+        if (!window.matchMedia) return;
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        updateThemeStatusLabel();
+        if (mq.addEventListener) {
+            mq.addEventListener('change', updateThemeStatusLabel);
+        }
+    }
+
+    // --- Toast & Validation ---
+    function showToast(message) {
+        const toast = document.getElementById('simToast');
+        const toastText = document.getElementById('simToastText');
+        if (!toast || !toastText) return;
+
+        toastText.textContent = message;
+        toast.classList.add('visible');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('visible');
+        }, 3200);
+    }
+
+    function setFieldError(cardId, errId, hasError) {
+        const card = document.getElementById(cardId);
+        const errEl = document.getElementById(errId);
+        if (card) card.classList.toggle('error-card', hasError);
+        if (errEl) errEl.classList.toggle('visible', hasError);
+    }
+
+    function clearAllErrors() {
+        const pairs = [
+            ['card-email', 'err-email'],
+            ['card-prefix', 'err-prefix'],
+            ['card-fullname', 'err-fullname'],
+            ['card-grade', 'err-grade'],
+            ['card-room', 'err-room'],
+            ['card-studentid', 'err-studentid'],
+            ['card-reason', 'err-reason'],
+            ['card-recorder', 'err-recorder']
+        ];
+        pairs.forEach(([c, e]) => setFieldError(c, e, false));
+    }
+
+    function validateAndCollectForm() {
+        clearAllErrors();
+        let firstInvalid = null;
+        let isValid = true;
+
+        const markInvalid = (cardId, errId) => {
+            setFieldError(cardId, errId, true);
+            isValid = false;
+            if (!firstInvalid) firstInvalid = document.getElementById(cardId);
+        };
+
+        if (!document.getElementById('emailConfirm').checked) {
+            markInvalid('card-email', 'err-email');
+        }
+
+        const prefixRadio = document.querySelector('input[name="prefix"]:checked');
+        const prefixValue = prefixRadio ? prefixRadio.value : '';
+        if (!prefixValue) markInvalid('card-prefix', 'err-prefix');
+
+        const fullNameValue = document.getElementById('fullName').value.trim();
+        if (!fullNameValue) markInvalid('card-fullname', 'err-fullname');
+
+        const gradeRadio = document.querySelector('input[name="grade"]:checked');
+        const gradeValue = gradeRadio ? gradeRadio.value : '';
+        if (!gradeValue) markInvalid('card-grade', 'err-grade');
+
+        const roomRadio = document.querySelector('input[name="room"]:checked');
+        const roomValue = roomRadio ? roomRadio.value : '';
+        if (!roomValue) markInvalid('card-room', 'err-room');
+
+        const studentIdValue = document.getElementById('studentId').value.trim();
+        if (!studentIdValue) markInvalid('card-studentid', 'err-studentid');
+
+        const reasonRadio = document.querySelector('input[name="reason"]:checked');
+        let reasonValue = '';
+        if (!reasonRadio) {
+            markInvalid('card-reason', 'err-reason');
+        } else if (reasonRadio.value === 'อื่นๆ') {
+            const extra = document.getElementById('reasonOtherText').value.trim();
+            reasonValue = extra ? `อื่นๆ: ${extra}` : 'อื่นๆ';
+        } else {
+            reasonValue = reasonRadio.value;
+        }
+
+        const misconductChecked = Array.from(document.querySelectorAll('input[name="misconduct"]:checked'));
+        const misconductValues = misconductChecked.map((cb) => {
+            if (cb.value === 'อื่นๆ') {
+                const extra = document.getElementById('misconductOtherText').value.trim();
+                return extra ? `อื่นๆ: ${extra}` : 'อื่นๆ';
+            }
+            return cb.value;
+        });
+
+        const recorderValue = document.getElementById('recorderName').value.trim();
+        if (!recorderValue) markInvalid('card-recorder', 'err-recorder');
+
+        if (!isValid && firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('กรุณากรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบถ้วน');
+            return null;
+        }
+
+        return {
+            timestamp: new Date().toLocaleString('th-TH', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }),
+            email: currentAccountEmail || getAuthCookie() || 'ไม่ได้ระบุอีเมล',
+            prefix: prefixValue,
+            fullName: fullNameValue,
+            grade: gradeValue,
+            room: roomValue,
+            studentId: studentIdValue,
+            reason: reasonValue,
+            misconduct: misconductValues.length ? misconductValues.join(', ') : '-',
+            recorder: recorderValue
+        };
+    }
+
+    // --- Submission, Reset & Session Logs ---
+    function handleSubmit(event) {
+        event.preventDefault();
+        try {
+            const record = validateAndCollectForm();
+            if (!record) return;
+
+            submittedRecords.unshift(record);
+            renderSessionLogs();
+
+            document.getElementById('late-form').style.display = 'none';
+            document.getElementById('success-view').style.display = 'block';
+            updateUrlDisplays(FORM_RESPONSE_URL);
+
+            const viewport = document.getElementById('formScrollViewport');
+            if (viewport) viewport.scrollTop = 0;
+
+            showToast('บันทึกคำตอบเรียบร้อยแล้ว');
+        } catch (err) {
+            console.error('Submit error:', err);
+            showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        }
+    }
+
+    function clearFormInputs() {
+        const form = document.getElementById('late-form');
+        if (form) form.reset();
+        clearAllErrors();
+        showToast('ล้างแบบฟอร์มแล้ว');
+    }
+
+    function resetForm() {
+        const form = document.getElementById('late-form');
+        if (form) {
+            form.reset();
+            form.style.display = 'block';
+        }
+        clearAllErrors();
+        document.getElementById('success-view').style.display = 'none';
+        updateUrlDisplays(FORM_VIEW_URL);
+
+        const viewport = document.getElementById('formScrollViewport');
+        if (viewport) viewport.scrollTop = 0;
+    }
+
+    function reloadSimulatedPage() {
+        const btn = document.getElementById('btnReload');
+        if (btn) {
+            btn.classList.remove('spinning');
+            void btn.offsetWidth;
+            btn.classList.add('spinning');
+        }
+        resetForm();
+        const savedCookieEmail = getAuthCookie();
+        applySignedInAccount(savedCookieEmail || '', false);
+        showToast('โหลดหน้าแบบฟอร์มใหม่เรียบร้อยแล้ว');
+    }
+
+    function handleShareAction() {
+        showToast('หากเปิดบนโฮสต์จริง: กด "เพิ่มไปยังหน้าจอโฮม" เพื่อใช้งานแบบ Standalone');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function renderSessionLogs() {
+        const container = document.getElementById('logListContainer');
+        if (!container) return;
+
+        if (submittedRecords.length === 0) {
+            container.innerHTML = '<p class="log-empty">ยังไม่มีข้อมูลที่บันทึกในรอบนี้</p>';
+            return;
+        }
+
+        container.innerHTML = submittedRecords.map((item, idx) => {
+            const num = submittedRecords.length - idx;
+            return `
+                <div class="log-item">
+                    <div class="log-item-meta">#${num} • ${escapeHtml(item.timestamp)} • บัญชี: ${escapeHtml(item.email)}</div>
+                    <div><strong>${escapeHtml(item.prefix)}${escapeHtml(item.fullName)}</strong> (${escapeHtml(item.grade)}/${escapeHtml(item.room)}) • รหัส ${escapeHtml(item.studentId)}</div>
+                    <div>สาเหตุการมาสาย: ${escapeHtml(item.reason)}</div>
+                    <div>ผิดระเบียบ: ${escapeHtml(item.misconduct)}</div>
+                    <div>ผู้บันทึก: ${escapeHtml(item.recorder)}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function clearSessionLogs() {
+        submittedRecords = [];
+        renderSessionLogs();
+        showToast('ล้างประวัติการบันทึกในรอบนี้แล้ว');
+    }
+
+    function bindOtherInputs() {
+        const reasonText = document.getElementById('reasonOtherText');
+        const reasonRadio = document.getElementById('reasonOtherRadio');
+        if (reasonText && reasonRadio) {
+            reasonText.addEventListener('input', () => {
+                if (reasonText.value.trim().length > 0) {
+                    reasonRadio.checked = true;
+                    setFieldError('card-reason', 'err-reason', false);
+                }
+            });
+        }
+
+        const misconductText = document.getElementById('misconductOtherText');
+        const misconductOtherCb = document.getElementById('misconductOtherCheckbox');
+        if (misconductText && misconductOtherCb) {
+            misconductText.addEventListener('input', () => {
+                if (misconductText.value.trim().length > 0) {
+                    misconductOtherCb.checked = true;
+                    const noneCb = document.getElementById('misconductNoneCheckbox');
+                    if (noneCb) noneCb.checked = false;
+                }
+            });
+        }
+    }
+
+    function bindLiveErrorClear() {
+        const form = document.getElementById('late-form');
+        if (!form) return;
+
+        form.addEventListener('change', (e) => {
+            const t = e.target;
+            if (t.id === 'emailConfirm') setFieldError('card-email', 'err-email', false);
+            if (t.name === 'prefix') setFieldError('card-prefix', 'err-prefix', false);
+            if (t.name === 'grade') setFieldError('card-grade', 'err-grade', false);
+            if (t.name === 'room') setFieldError('card-room', 'err-room', false);
+            if (t.name === 'reason') setFieldError('card-reason', 'err-reason', false);
+            if (t.name === 'misconduct' && t.id === 'misconductNoneCheckbox' && t.checked) {
+                form.querySelectorAll('input[name="misconduct"]').forEach((cb) => {
+                    if (cb !== t) cb.checked = false;
+                });
+            } else if (t.name === 'misconduct' && t.id !== 'misconductNoneCheckbox' && t.checked) {
+                const noneCb = document.getElementById('misconductNoneCheckbox');
+                if (noneCb) noneCb.checked = false;
+            }
+        });
+
+        form.addEventListener('input', (e) => {
+            const t = e.target;
+            if (t.id === 'fullName') setFieldError('card-fullname', 'err-fullname', false);
+            if (t.id === 'studentId') setFieldError('card-studentid', 'err-studentid', false);
+            if (t.id === 'recorderName') setFieldError('card-recorder', 'err-recorder', false);
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        bindOtherInputs();
+        bindLiveErrorClear();
+        bindScrollHeaderAnimation();
+        bindVisualViewportKeyboard();
+        renderSessionLogs();
+
+        const omniboxInput = document.getElementById('omniboxRealInput');
+        if (omniboxInput) {
+            omniboxInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const entered = omniboxInput.value.trim();
+                    updateUrlDisplays(entered || currentFullUrl);
+                    closeUrlPopover();
+                    showToast('อัปเดตลิงก์เรียบร้อยแล้ว');
+                } else if (e.key === 'Escape') {
+                    closeUrlPopover();
+                }
+            });
+        }
+
+        // Start unblocked with no pre-filled account unless a cookie was previously saved
+        const savedEmail = getAuthCookie();
+        if (savedEmail) {
+            applySignedInAccount(savedEmail, false);
+        } else {
+            applySignedInAccount('', false);
+            openSignInPrompt();
+        }
+
+        const gEmailInput = document.getElementById('gEmailInput');
+        if (gEmailInput) {
+            gEmailInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    goToPasswordStep();
+                }
+            });
+        }
+
+        const gPasswordInput = document.getElementById('gPasswordInput');
+        if (gPasswordInput) {
+            gPasswordInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    completeAccountSwitch();
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
