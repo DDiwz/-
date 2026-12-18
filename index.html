@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300acc1'/%3E%3Crect x='16' y='14' width='32' height='36' rx='4' fill='%23ffffff'/%3E%3Crect x='22' y='23' width='20' height='3.5' rx='1.5' fill='%2300838f'/%3E%3Crect x='22' y='30.5' width='20' height='3.5' rx='1.5' fill='%2300838f'/%3E%3Crect x='22' y='38' width='13' height='3.5' rx='1.5' fill='%2300838f'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* Unified Google Typography & Design Tokens */
+        /* Unified Google Forms Typography & Design Tokens */
         :root {
             --font-google: 'Roboto', 'Noto Sans Thai', Arial, sans-serif;
             --form-bg: #dff4f8;
@@ -169,14 +169,6 @@
             margin-right: 10px;
             flex-shrink: 0;
             color: #6c5ce7;
-        }
-
-        .tab-favicon {
-            width: 16px;
-            height: 16px;
-            margin-right: 10px;
-            flex-shrink: 0;
-            color: #6c63ff;
         }
 
         .tab-title {
@@ -827,20 +819,6 @@
 
         #card-email .option-label input[type="checkbox"] {
             margin-top: 2px;
-        }
-
-        .option-label:last-child {
-            margin-bottom: 0;
-        }
-
-        .option-label input[type="radio"],
-        .option-label input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin-right: 14px;
-            accent-color: #5f6368;
-            cursor: pointer;
-            flex-shrink: 0;
         }
 
         /* Single-column vertical list for ห้องที่ 1 through 15 */
@@ -1836,7 +1814,7 @@
     <main class="form-scroll-viewport" id="formScrollViewport">
         <div class="form-container">
             <!-- Header Card -->
-            <div class="card header-card">
+            <div class="card header-card" id="header-card">
                 <h1 class="form-title">บันทึกนักเรียนมาสาย</h1>
                 <p class="form-subtitle">งานสารวัตรนักเรียน กลุ่มบริหารงานบุคคล(ส่งเสริมกิจการนักเรียน) โรงเรียนพะเยาพิทยาคม</p>
 
@@ -1991,8 +1969,9 @@
             </form>
 
             <!-- Post-Submission Confirmation Screen -->
-            <div class="card" id="success-view">
-                <p class="success-message">บันทึกคำตอบของคุณไว้แล้ว</p>
+            <div class="card header-card" id="success-view">
+                <h1 class="form-title">บันทึกนักเรียนมาสาย</h1>
+                <p class="success-message">เราได้บันทึกคำตอบของคุณไว้แล้ว</p>
                 <button type="button" class="resubmit-link" onclick="resetForm()">ส่งคำตอบเพิ่มอีก</button>
             </div>
 
@@ -2009,7 +1988,7 @@
 
             <!-- Google Forms Footer -->
             <div class="footer-disclaimer">
-                <div class="footer-top-note">ห้ามส่งรหัสผ่านใน Google ฟอร์ม</div>
+                <div class="footer-top-note" id="footerTopNote">ห้ามส่งรหัสผ่านใน Google ฟอร์ม</div>
                 <div class="footer-center-block">
                     <div>
                         เนื้อหานี้มิได้ถูกสร้างขึ้นหรือรับรองโดย Google  -
@@ -2025,7 +2004,7 @@
                     </div>
                     <div class="google-forms-brand-row">
                         <span class="google-forms-brand"><span class="g-word">Google</span> ฟอร์ม</span>
-                        <a href="#help" class="footer-help-link" onclick="event.preventDefault(); showToast('ความช่วยเหลือและความคิดเห็น');">ความช่วยเหลือและความคิดเห็น</a>
+                        <a href="#help" class="footer-help-link" id="footerHelpLink" onclick="event.preventDefault(); showToast('ความช่วยเหลือและความคิดเห็น');">ความช่วยเหลือและความคิดเห็น</a>
                     </div>
                 </div>
             </div>
@@ -2759,6 +2738,12 @@
             renderSessionLogs();
 
             document.getElementById('late-form').style.display = 'none';
+            const headerCard = document.getElementById('header-card');
+            if (headerCard) headerCard.style.display = 'none';
+            const footerTopNote = document.getElementById('footerTopNote');
+            if (footerTopNote) footerTopNote.style.display = 'none';
+            const footerHelpLink = document.getElementById('footerHelpLink');
+            if (footerHelpLink) footerHelpLink.style.display = 'none';
             document.getElementById('success-view').style.display = 'block';
             updateUrlDisplays(FORM_RESPONSE_URL);
 
@@ -2785,6 +2770,12 @@
             form.reset();
             form.style.display = 'block';
         }
+        const headerCard = document.getElementById('header-card');
+        if (headerCard) headerCard.style.display = 'block';
+        const footerTopNote = document.getElementById('footerTopNote');
+        if (footerTopNote) footerTopNote.style.display = 'block';
+        const footerHelpLink = document.getElementById('footerHelpLink');
+        if (footerHelpLink) footerHelpLink.style.display = '';
         clearAllErrors();
         document.getElementById('success-view').style.display = 'none';
         updateUrlDisplays(FORM_VIEW_URL);
