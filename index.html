@@ -793,13 +793,40 @@
         .option-label {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             margin-bottom: 16px;
             font-size: 14px;
             color: #202124;
             cursor: pointer;
             line-height: 1.4;
             font-family: var(--font-google);
+        }
+
+        .option-label > span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .option-label:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-label input[type="radio"],
+        .option-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 14px;
+            accent-color: #5f6368;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        #card-email .option-label {
+            align-items: flex-start;
+        }
+
+        #card-email .option-label input[type="checkbox"] {
+            margin-top: 2px;
         }
 
         .option-label:last-child {
